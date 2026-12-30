@@ -244,9 +244,9 @@
                 ✨ AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
                 <i>🎵</i> VIVENDO CADA MOMENTO <i>🎵</i>
                 &bull; AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
-                <i>🎶</i> PARA SEMPRE <i>🎶</i> &bull; AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
-                <i>❤️</i> FELICIDADE <i>❤️</i> &bull; AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
-                <i>🎉</i> BEM-VINDOS, MÁRCIO E FAMÍLIA, ZEZÊ E FAMÍLIA, MIGUEL E FAMÍLIA, ALEX E FAMÍLIA, JUNINHO E FAMÍLIA, RENATO E FAMÍLIA, ANTÔNIO E FAMÍLIA! <i>🎉</i>
+                <i>🎶</i> PARA SEMPRE <i>🎶</i> &bull; AMOR &bull; POSITIVIDE &bull; EMOÇÃO &bull;
+                <i>❤️</i> FELICIDADE <i>❤️</i> &bull; AMOR &bull; POSITIVIDADE&bull; EMOÇÃO &bull;
+                <i>🎉</i> BEM-VINDOS, MÁRCIO E FAMÍLIA, ZEZÊ E FAMÍLIA, MIGUEL E FAMÍLIA, ALEX E FAMÍLIA, JUNINHO E FAMÍLIA, RENATO E FAMÍLIA, ANTÔNIO E FAMÍLIA, DONA FRANCISCA E FAMÍLIA, DONA GRAÇA E FAMILIA! <i>🎉</i>
                 &bull; <i>💍</i> ESTA É A NOSSA FESTA DE CASAMENTO — E É UMA HONRA TER VOCÊS EM NOSSA CASA! <i>🏠</i> &bull;
                 <i>🎊</i> OBRIGADO PELA PRESENÇA DE TODOS! <i>💐</i> &bull;
                 <i>❤️</i> OBRIGADO PELA PRESENÇA! <i>❤️</i> &bull;
@@ -282,8 +282,11 @@
         // URL do JSON de vídeos
         const VIDEOS_JSON_URL = 'https://raw.githubusercontent.com/vendemais-sjc/atvmidia/refs/heads/main/videos.json';
 
-        // Playlist fixa (RESTAURADA — a original que funcionava)
-        const PLAYLIST_PADRAO = 'PLKMvkOHqNX9uajhjIxBVDwHCJNATNwRP5';
+        // Playlist fixa (ATUALIZADA com o novo link)
+        const PLAYLIST_PADRAO = 'PLj5DUd8aRdsNxDx5-yECm8wVywxvvkQ5P';
+
+        // Vídeo inicial da playlist (para garantir que comece pelo vídeo correto)
+        const VIDEO_INICIAL = 'HfXHR99O7uU';
 
         // Elementos DOM
         const videoProdutos = document.getElementById('videoProdutos');
@@ -382,9 +385,21 @@
             if (!playerReady || !player) return;
             player.loadPlaylist({
                 list: PLAYLIST_PADRAO,
-                listType: 'playlist'
+                listType: 'playlist',
+                index: 0
             });
-            setTimeout(aplicarReferrerPolicy, 500);
+            // Tenta garantir que o vídeo inicial seja o HfXHR99O7uU
+            setTimeout(function() {
+                aplicarReferrerPolicy();
+                try {
+                    if (player && player.cueVideoById) {
+                        player.cueVideoById({
+                            videoId: VIDEO_INICIAL,
+                            startSeconds: 0
+                        });
+                    }
+                } catch (e) {}
+            }, 600);
         }
 
         // ============================================================
@@ -438,6 +453,7 @@
         console.log('🎬 SmartTV Music + Products iniciada!');
         console.log('📹 Vídeo de fundo carregado via JSON:', VIDEOS_JSON_URL);
         console.log('📋 Playlist fixa:', PLAYLIST_PADRAO);
+        console.log('🎵 Vídeo inicial:', VIDEO_INICIAL);
     </script>
 
 </body>
