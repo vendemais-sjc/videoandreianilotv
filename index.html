@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart TV - Música + Produtos</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0a0a;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        /* ===== VÍDEO DE FUNDO ===== */
+        #videoProdutos {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        /* ===== LETREIRO SUPERIOR ===== */
+        #letreiro {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 15;
+            background: linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.7) 100%);
+            padding: 18px 0;
+            backdrop-filter: blur(8px);
+            border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        #letreiro-conteudo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            animation: scrollLetreiro 40s linear infinite;
+        }
+
+        #letreiro-conteudo span {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #ff6b6b);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradienteLetreiro 4s ease-in-out infinite;
+            letter-spacing: 3px;
+            text-shadow: 0 0 30px rgba(255,215,0,0.1);
+            padding: 0 40px;
+        }
+
+        #letreiro-conteudo span i {
+            -webkit-text-fill-color: initial;
+            color: #ffd93d;
+            margin: 0 15px;
+            font-style: normal;
+        }
+
+        @keyframes scrollLetreiro {
+            0% { transform: translateX(100vw); }
+            100% { transform: translateX(-100%); }
+        }
+
+        @keyframes gradienteLetreiro {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ===== PLAYER DO YOUTUBE ===== */
+        #playerYouTube {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 340px;
+            height: 190px;
+            z-index: 10;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #playerYouTube:hover {
+            width: 500px;
+            height: 280px;
+            border-color: rgba(255, 215, 0, 0.6);
+            box-shadow: 0 12px 48px rgba(255,215,0,0.15);
+        }
+
+        /* ===== CONTROLES ===== */
+        #controles {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            z-index: 20;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 16px 24px;
+            border-radius: 60px;
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+        }
+
+        #controles button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(255,0,0,0.25);
+            letter-spacing: 0.5px;
+        }
+
+        #controles button:hover {
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 6px 25px rgba(255,0,0,0.4);
+        }
+
+        #controles button:active {
+            transform: scale(0.95);
+        }
+
+        #controles .btn-secundario {
+            background: rgba(255,255,255,0.12);
+            box-shadow: none;
+        }
+
+        #controles .btn-secundario:hover {
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 4px 15px rgba(255,255,255,0.1);
+        }
+
+        /* ===== BOTÃO TELA CHEIA ===== */
+        #btnFullscreen {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 30;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #btnFullscreen:hover {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: #ffd93d;
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255,215,0,0.1);
+        }
+
+        /* ===== RESPONSIVIDADE ===== */
+        @media (max-width: 768px) {
+            #playerYouTube {
+                width: 180px;
+                height: 100px;
+                bottom: 10px;
+                right: 10px;
+            }
+            #playerYouTube:hover {
+                width: 260px;
+                height: 146px;
+            }
+
+            #controles {
+                bottom: 12px;
+                left: 12px;
+                padding: 12px 16px;
+                flex-direction: column;
+                align-items: stretch;
+                border-radius: 20px;
+                width: calc(100% - 24px);
+                gap: 8px;
+            }
+            #controles button {
+                width: 100%;
+                text-align: center;
+            }
+
+            #letreiro-conteudo span {
+                font-size: 1.4rem;
+            }
+
+            #btnFullscreen {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+                top: 12px;
+                right: 12px;
+            }
+        }
+
+        body:fullscreen #btnFullscreen { background: rgba(0,0,0,0.3); }
+        body:-webkit-full-screen #btnFullscreen { background: rgba(0,0,0,0.3); }
+    </style>
+</head>
+<body>
+
+    <!-- ===== VÍDEO MP4 DE FUNDO ===== -->
+    <video id="videoProdutos" autoplay muted loop playsinline>
+        <!-- Fonte carregada dinamicamente via JSON -->
+    </video>
+
+    <!-- ===== LETREIRO SUPERIOR (COM FRASES DE CASAMENTO) ===== -->
+    <div id="letreiro">
+        <div id="letreiro-conteudo">
+            <span>
+                ✨ AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
+                <i>🎵</i> VIVENDO CADA MOMENTO <i>🎵</i>
+                &bull; AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
+                <i>🎶</i> PARA SEMPRE <i>🎶</i> &bull; AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
+                <i>❤️</i> FELICIDADE <i>❤️</i> &bull; AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
+                <i>🎉</i> BEM-VINDOS, MÁRCIO E FAMÍLIA, ZEZÊ E FAMÍLIA, MIGUEL E FAMÍLIA, ALEX E FAMÍLIA, JUNINHO E FAMÍLIA, RENATO E FAMÍLIA, ANTÔNIO E FAMÍLIA! <i>🎉</i>
+                &bull; <i>💍</i> ESTA É A NOSSA FESTA DE CASAMENTO — E É UMA HONRA TER VOCÊS EM NOSSA CASA! <i>🏠</i> &bull;
+                <i>🎊</i> OBRIGADO PELA PRESENÇA DE TODOS! <i>💐</i> &bull;
+                <i>❤️</i> OBRIGADO PELA PRESENÇA! <i>❤️</i> &bull;
+            </span>
+        </div>
+    </div>
+
+    <!-- ===== PLAYER DO YOUTUBE ===== -->
+    <div id="playerYouTube"></div>
+
+    <!-- ===== BOTÃO TELA CHEIA ===== -->
+    <button id="btnFullscreen" title="Tela Cheia">⛶</button>
+
+    <!-- ===== CONTROLES (APENAS BOTÕES DE MÚSICA) ===== -->
+    <div id="controles">
+        <button id="btnCarregar">▶ Carregar</button>
+        <button id="btnPausar" class="btn-secundario">⏸ Pausar</button>
+        <button id="btnRetomar" class="btn-secundario">▶ Retomar</button>
+        <button id="btnProxima" class="btn-secundario">⏭ Próxima</button>
+        <button id="btnAnterior" class="btn-secundario">⏮ Anterior</button>
+    </div>
+
+    <!-- ===== API DO YOUTUBE ===== -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        // ============================================================
+        // 1. VARIÁVEIS GLOBAIS
+        // ============================================================
+        let player;
+        let playerReady = false;
+
+        // URL do JSON de vídeos
+        const VIDEOS_JSON_URL = 'https://raw.githubusercontent.com/vendemais-sjc/atvmidia/refs/heads/main/videos.json';
+
+        // Playlist fixa (RESTAURADA — a original que funcionava)
+        const PLAYLIST_PADRAO = 'PLKMvkOHqNX9uajhjIxBVDwHCJNATNwRP5';
+
+        // Elementos DOM
+        const videoProdutos = document.getElementById('videoProdutos');
+        const btnCarregar = document.getElementById('btnCarregar');
+        const btnPausar = document.getElementById('btnPausar');
+        const btnRetomar = document.getElementById('btnRetomar');
+        const btnProxima = document.getElementById('btnProxima');
+        const btnAnterior = document.getElementById('btnAnterior');
+        const btnFullscreen = document.getElementById('btnFullscreen');
+
+        // ============================================================
+        // 2. CARREGAR VÍDEO DE FUNDO VIA JSON
+        // ============================================================
+        async function carregarVideoFundo() {
+            try {
+                const response = await fetch(VIDEOS_JSON_URL);
+                if (!response.ok) throw new Error('Erro ao buscar JSON: ' + response.status);
+                const videos = await response.json();
+
+                // Encontra o primeiro item do tipo "video"
+                const videoItem = videos.find(v => v.tipo === 'video');
+                if (!videoItem || !videoItem.src) {
+                    console.warn('Nenhum vídeo de fundo encontrado no JSON.');
+                    return;
+                }
+
+                // Remove sources antigos
+                videoProdutos.innerHTML = '';
+
+                // Cria novo source com o src do JSON
+                const source = document.createElement('source');
+                source.src = videoItem.src;
+                source.type = 'video/mp4';
+                videoProdutos.appendChild(source);
+
+                // Recarrega o vídeo
+                videoProdutos.load();
+                videoProdutos.play().catch(() => {
+                    // Autoplay bloqueado pelo navegador — aguarda interação
+                    console.log('Autoplay bloqueado. O vídeo iniciará após interação do usuário.');
+                });
+
+                console.log('🎬 Vídeo de fundo carregado:', videoItem.src);
+            } catch (err) {
+                console.error('❌ Falha ao carregar vídeo de fundo:', err);
+            }
+        }
+
+        // ============================================================
+        // 3. INICIALIZAÇÃO DO PLAYER
+        // ============================================================
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('playerYouTube', {
+                height: '100%',
+                width: '100%',
+                playerVars: {
+                    autoplay: 0,
+                    controls: 1,
+                    modestbranding: 1,
+                    rel: 0,
+                    showinfo: 0,
+                    fs: 0,
+                    cc_load_policy: 0,
+                    iv_load_policy: 3,
+                    loop: 0
+                },
+                events: {
+                    onReady: function() {
+                        playerReady = true;
+                        aplicarReferrerPolicy();
+                        carregarPlaylist();
+                    },
+                    onError: function(event) {
+                        console.error('Erro no player:', event.data);
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        // 4. CORREÇÃO REFERRERPOLICY (evita erro 153)
+        // ============================================================
+        function aplicarReferrerPolicy() {
+            try {
+                const iframe = document.querySelector('#playerYouTube iframe');
+                if (iframe) {
+                    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                }
+            } catch (e) {}
+        }
+
+        // ============================================================
+        // 5. CARREGAR PLAYLIST FIXA
+        // ============================================================
+        function carregarPlaylist() {
+            if (!playerReady || !player) return;
+            player.loadPlaylist({
+                list: PLAYLIST_PADRAO,
+                listType: 'playlist'
+            });
+            setTimeout(aplicarReferrerPolicy, 500);
+        }
+
+        // ============================================================
+        // 6. EVENTOS DOS BOTÕES
+        // ============================================================
+        btnCarregar.addEventListener('click', carregarPlaylist);
+
+        btnPausar.addEventListener('click', function() {
+            if (playerReady && player) player.pauseVideo();
+        });
+
+        btnRetomar.addEventListener('click', function() {
+            if (playerReady && player) player.playVideo();
+        });
+
+        btnProxima.addEventListener('click', function() {
+            if (playerReady && player) player.nextVideo();
+        });
+
+        btnAnterior.addEventListener('click', function() {
+            if (playerReady && player) player.previousVideo();
+        });
+
+        // ============================================================
+        // 7. TELA CHEIA
+        // ============================================================
+        function toggleFullscreen() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                const el = document.documentElement;
+                if (el.requestFullscreen) el.requestFullscreen();
+                else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        }
+
+        btnFullscreen.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Carrega vídeo de fundo do JSON
+            carregarVideoFundo();
+
+            setTimeout(function() {
+                const el = document.documentElement;
+                if (el.requestFullscreen) el.requestFullscreen().catch(function() {});
+                else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            }, 500);
+        });
+
+        console.log('🎬 SmartTV Music + Products iniciada!');
+        console.log('📹 Vídeo de fundo carregado via JSON:', VIDEOS_JSON_URL);
+        console.log('📋 Playlist fixa:', PLAYLIST_PADRAO);
+    </script>
+
+</body>
+</html>
