@@ -43,15 +43,21 @@
             overflow: hidden;
         }
 
+        /* Faixa que contém o conteúdo duplicado */
         #letreiro-conteudo {
             display: flex;
             align-items: center;
-            justify-content: center;
             white-space: nowrap;
+            width: max-content;
             animation: scrollLetreiro 40s linear infinite;
+            will-change: transform;
         }
 
-        #letreiro-conteudo span {
+        /* Cada metade do letreiro (conteúdo repetido) */
+        .letreiro-bloco {
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
             font-size: 2.2rem;
             font-weight: 700;
             background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #ff6b6b);
@@ -65,16 +71,17 @@
             padding: 0 40px;
         }
 
-        #letreiro-conteudo span i {
+        .letreiro-bloco i {
             -webkit-text-fill-color: initial;
             color: #ffd93d;
             margin: 0 15px;
             font-style: normal;
         }
 
+        /* Animação contínua: percorre exatamente metade (um bloco) e reinicia sem salto */
         @keyframes scrollLetreiro {
-            0% { transform: translateX(100vw); }
-            100% { transform: translateX(-100%); }
+            0%   { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
         }
 
         @keyframes gradienteLetreiro {
@@ -213,7 +220,7 @@
                 text-align: center;
             }
 
-            #letreiro-conteudo span {
+            .letreiro-bloco {
                 font-size: 1.4rem;
             }
 
@@ -237,16 +244,29 @@
         <!-- Fonte carregada dinamicamente via JSON -->
     </video>
 
-    <!-- ===== LETREIRO SUPERIOR (COM FRASES DE CASAMENTO) ===== -->
+    <!-- ===== LETREIRO SUPERIOR (CONTEÚDO DUPLICADO PARA LOOP INFINITO SEM CORTES) ===== -->
     <div id="letreiro">
         <div id="letreiro-conteudo">
-            <span>
+            <!-- Bloco 1 -->
+            <span class="letreiro-bloco">
                 ✨ AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
                 <i>🎵</i> VIVENDO CADA MOMENTO <i>🎵</i>
                 &bull; AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
-                <i>🎶</i> PARA SEMPRE <i>🎶</i> &bull; AMOR &bull; POSITIVIDE &bull; EMOÇÃO &bull;
-                <i>❤️</i> FELICIDADE <i>❤️</i> &bull; AMOR &bull; POSITIVIDADE&bull; EMOÇÃO &bull;
-                <i>🎉</i> BEM-VINDOS, MÁRCIO E FAMÍLIA, ZEZÊ E FAMÍLIA, MIGUEL E FAMÍLIA, ALEX E FAMÍLIA, JUNINHO E FAMÍLIA, RENATO E FAMÍLIA, ANTÔNIO E FAMÍLIA, DONA FRANCISCA E FAMÍLIA, DONA GRAÇA E FAMILIA! <i>🎉</i>
+                <i>🎶</i> PARA SEMPRE <i>🎶</i> &bull; AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
+                <i>❤️</i> FELICIDADE <i>❤️</i> &bull; AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
+                <i>🎉</i> BEM-VINDOS, MÁRCIO E FAMÍLIA, ZEZÊ E FAMÍLIA, MIGUEL E FAMÍLIA, ALEX E FAMÍLIA, JUNINHO E FAMÍLIA, RENATO E FAMÍLIA, ANTÔNIO E FAMÍLIA! <i>🎉</i>
+                &bull; <i>💍</i> ESTA É A NOSSA FESTA DE CASAMENTO — E É UMA HONRA TER VOCÊS EM NOSSA CASA! <i>🏠</i> &bull;
+                <i>🎊</i> OBRIGADO PELA PRESENÇA DE TODOS! <i>💐</i> &bull;
+                <i>❤️</i> OBRIGADO PELA PRESENÇA! <i>❤️</i> &bull;
+            </span>
+            <!-- Bloco 2 (cópia exata — garante loop contínuo) -->
+            <span class="letreiro-bloco" aria-hidden="true">
+                ✨ AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
+                <i>🎵</i> VIVENDO CADA MOMENTO <i>🎵</i>
+                &bull; AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
+                <i>🎶</i> PARA SEMPRE <i>🎶</i> &bull; AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
+                <i>❤️</i> FELICIDADE <i>❤️</i> &bull; AMOR &bull; MÚSICA &bull; EMOÇÃO &bull;
+                <i>🎉</i> BEM-VINDOS, MÁRCIO E FAMÍLIA, ZEZÊ E FAMÍLIA, MIGUEL E FAMÍLIA, ALEX E FAMÍLIA, JUNINHO E FAMÍLIA, RENATO E FAMÍLIA, ANTÔNIO E FAMÍLIA! <i>🎉</i>
                 &bull; <i>💍</i> ESTA É A NOSSA FESTA DE CASAMENTO — E É UMA HONRA TER VOCÊS EM NOSSA CASA! <i>🏠</i> &bull;
                 <i>🎊</i> OBRIGADO PELA PRESENÇA DE TODOS! <i>💐</i> &bull;
                 <i>❤️</i> OBRIGADO PELA PRESENÇA! <i>❤️</i> &bull;
@@ -279,16 +299,10 @@
         let player;
         let playerReady = false;
 
-        // URL do JSON de vídeos
         const VIDEOS_JSON_URL = 'https://raw.githubusercontent.com/vendemais-sjc/atvmidia/refs/heads/main/videos.json';
-
-        // Playlist fixa (ATUALIZADA com o novo link)
         const PLAYLIST_PADRAO = 'PLj5DUd8aRdsNxDx5-yECm8wVywxvvkQ5P';
-
-        // Vídeo inicial da playlist (para garantir que comece pelo vídeo correto)
         const VIDEO_INICIAL = 'HfXHR99O7uU';
 
-        // Elementos DOM
         const videoProdutos = document.getElementById('videoProdutos');
         const btnCarregar = document.getElementById('btnCarregar');
         const btnPausar = document.getElementById('btnPausar');
@@ -306,26 +320,20 @@
                 if (!response.ok) throw new Error('Erro ao buscar JSON: ' + response.status);
                 const videos = await response.json();
 
-                // Encontra o primeiro item do tipo "video"
                 const videoItem = videos.find(v => v.tipo === 'video');
                 if (!videoItem || !videoItem.src) {
                     console.warn('Nenhum vídeo de fundo encontrado no JSON.');
                     return;
                 }
 
-                // Remove sources antigos
                 videoProdutos.innerHTML = '';
-
-                // Cria novo source com o src do JSON
                 const source = document.createElement('source');
                 source.src = videoItem.src;
                 source.type = 'video/mp4';
                 videoProdutos.appendChild(source);
 
-                // Recarrega o vídeo
                 videoProdutos.load();
                 videoProdutos.play().catch(() => {
-                    // Autoplay bloqueado pelo navegador — aguarda interação
                     console.log('Autoplay bloqueado. O vídeo iniciará após interação do usuário.');
                 });
 
@@ -388,7 +396,6 @@
                 listType: 'playlist',
                 index: 0
             });
-            // Tenta garantir que o vídeo inicial seja o HfXHR99O7uU
             setTimeout(function() {
                 aplicarReferrerPolicy();
                 try {
@@ -440,7 +447,6 @@
         btnFullscreen.addEventListener('click', toggleFullscreen);
 
         document.addEventListener('DOMContentLoaded', function() {
-            // Carrega vídeo de fundo do JSON
             carregarVideoFundo();
 
             setTimeout(function() {
@@ -451,7 +457,6 @@
         });
 
         console.log('🎬 SmartTV Music + Products iniciada!');
-        console.log('📹 Vídeo de fundo carregado via JSON:', VIDEOS_JSON_URL);
         console.log('📋 Playlist fixa:', PLAYLIST_PADRAO);
         console.log('🎵 Vídeo inicial:', VIDEO_INICIAL);
     </script>
